@@ -1,0 +1,38 @@
+services:
+  mysql:
+    image: mariadb:10.11
+    container_name: scoliosis-mysql
+    environment:
+      - MARIADB_ROOT_PASSWORD=Htut6868203@
+      - MARIADB_DATABASE=jzscsjk
+      - MARIADB_USER=jzscyh
+      - MARIADB_PASSWORD=Htut6868203@
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: scoliosis-backend
+    ports:
+      - "8081:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=server=mysql;Port=3306;Database=jzscsjk;Uid=jzscyh;Pwd=Htut6868203@
+      - TZ=Asia/Shanghai
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
